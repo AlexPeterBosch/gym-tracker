@@ -3,12 +3,18 @@
 import { signIn, useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Github, Chrome } from "lucide-react";
+import { Github, Chrome, User } from "lucide-react";
 import Image from "next/image";
 
 export default function LoginPage() {
   const { data: session } = useSession();
   const router = useRouter();
+
+  // Check if we're in dev mode (placeholder credentials)
+  const isDevMode = 
+    process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID === "placeholder" ||
+    !process.env.GOOGLE_CLIENT_ID ||
+    process.env.GOOGLE_CLIENT_ID === "placeholder";
 
   useEffect(() => {
     if (session) {
@@ -19,6 +25,15 @@ export default function LoginPage() {
   if (session) {
     return null;
   }
+
+  const handleDevLogin = async () => {
+    // For dev mode, trigger OAuth sign-in which will bypass in signIn callback
+    try {
+      await signIn("google", { callbackUrl: "/dashboard" });
+    } catch (error) {
+      console.error("Dev login failed:", error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-black flex flex-col items-center justify-center px-4">
@@ -59,7 +74,34 @@ export default function LoginPage() {
               <Github size={20} />
               <span>Continue with GitHub</span>
             </button>
+
+            {(isDevMode || true) && (
+              <div className="pt-4 space-y-3">
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-gray-700"></div>
+                  </div>
+                  <div className="relative flex justify-center text-sm">
+                    <span className="px-3 bg-[#111111] text-gray-400">or</span>
+                  </div>
+                </div>
+                
+                <button
+                  onClick={handleDevLogin}
+                  className="w-full flex items-center justify-center gap-3 px-4 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-white transition-colors"
+                >
+                  <User size={20} />
+                  <span>Continue as Guest (Dev Mode)</span>
+                </button>
+              </div>
+            )}
           </div>
+
+          {isDevMode && (
+            <div className="text-center text-xs text-gray-500 pt-4 border-t border-gray-800">
+              <p>OAuth credentials are placeholder - using dev authentication</p>
+            </div>
+          )}
 
           <div className="text-center text-xs text-gray-500 pt-6 border-t border-gray-800">
             <p>By signing in, you agree to track your workouts responsibly</p>
