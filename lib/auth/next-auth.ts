@@ -1,6 +1,7 @@
 import { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
 import GitHubProvider from "next-auth/providers/github";
+import CredentialsProvider from "next-auth/providers/credentials";
 
 // Check if OAuth credentials are placeholder or missing
 const isDevMode = 
@@ -21,6 +22,21 @@ export const authOptions: NextAuthOptions = {
       clientId: process.env.GITHUB_ID || "",
       clientSecret: process.env.GITHUB_SECRET || "",
     }),
+    ...(isDevMode ? [
+      CredentialsProvider({
+        id: "dev-guest",
+        name: "Dev Guest",
+        credentials: {},
+        async authorize() {
+          return {
+            id: "dev-user-id-123",
+            name: "Dev User",
+            email: "dev-user@example.com",
+            image: "https://via.placeholder.com/150",
+          };
+        },
+      }),
+    ] : []),
   ],
   pages: {
     signIn: "/login",

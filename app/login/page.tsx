@@ -27,9 +27,8 @@ export default function LoginPage() {
   }
 
   const handleDevLogin = async () => {
-    // For dev mode, trigger OAuth sign-in which will bypass in signIn callback
     try {
-      await signIn("google", { callbackUrl: "/dashboard" });
+      await signIn("dev-guest", { callbackUrl: "/dashboard" });
     } catch (error) {
       console.error("Dev login failed:", error);
     }

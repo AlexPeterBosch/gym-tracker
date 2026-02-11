@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { Home, Dumbbell, History, Brain, User } from "lucide-react";
+import { Home, Dumbbell, History, Brain, User, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
@@ -53,6 +53,11 @@ export default function BottomNavLayout({ children }: BottomNavLayoutProps) {
       href: "/history",
       label: "History",
       icon: History,
+    },
+    {
+      href: "/calories",
+      label: "Calories",
+      icon: UtensilsCrossed,
     },
     {
       href: "/coach",
